@@ -7,15 +7,6 @@ HotelClient::HotelClient(QObject *parent) : QObject(parent){
     m_socket = new QTcpSocket(this);
 
     connect(m_socket, &QTcpSocket::connected, this, [this](){
-        if (!m_pendingMessage.isEmpty()){
-            m_socket->write(m_pendingMessage);
-            m_socket->flush();
-            m_pendingMessage.clear();
-        }
-        emit connected();
-    });
-
-    connect(m_socket, &QTcpSocket::connected, this, [this](){
         qDebug() << "Клиент подключился к серверу 127.0.0.1:12345";
         if (!m_pendingMessage.isEmpty()){
             m_socket->write(m_pendingMessage);
@@ -28,8 +19,21 @@ HotelClient::HotelClient(QObject *parent) : QObject(parent){
     connect(m_socket, &QTcpSocket::errorOccurred, this, [this](QAbstractSocket::SocketError){
         qWarning() << "Ошибка подключения к серверу:" << m_socket->errorString();
         emit serverResponse("OFFLINE");
-         emit offlineError();
+        emit offlineError();
     });
+
+    connect(m_socket, &QTcpSocket::readyRead, this, [this](){
+        QByteArray data = m_socket->readAll();
+        QJsonDocument doc = QJsonDocument::fromJson(data);
+        if (doc.isObject() && doc.object()["status"].toString() == "ok") {
+            qDebug() << "Подтверждение от сервера:" << doc.object()["message"].toString();
+            emit serverResponse("OK");
+        }
+        else {
+            emit serverResponse("ERROR");
+        }
+    });
+
 }
 
 void HotelClient::sendBookingCreated(int roomId, const QString& guestName, double totalPrice, const QString& passportSeries, const QString& passportNumber, const QString& phone, const QDate& checkIn, const QDate& checkOut) {

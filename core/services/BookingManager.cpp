@@ -97,7 +97,7 @@ int BookingManager::createBooking(int roomId, const QString& name, const QString
     b.services = services;
     b.status = "Активна";
 
-    // СБазовая уена
+    // Базовая цена
     double roomPrice = Pricecalculator::calculate(nights, pricePerNight, isSummer);
 
     // Стоимость услуг

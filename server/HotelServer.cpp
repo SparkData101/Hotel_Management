@@ -56,6 +56,7 @@ void HotelServer::onReadyRead(){
         if (id != -1){
             resp["status"] = "ok";
             resp["bookingId"] = id;
+            resp["message"] = "Бронь #" + QString::number(id) + " сохранена на сервере";
 
             // Сохранение новой брони и гостя в БД сервера
             for (const Booking &b : m_manager->getBookings()){
@@ -97,7 +98,6 @@ void HotelServer::onReadyRead(){
         }
 
         m_manager->setBookings(newBookings);
-        DatabaseManager::instance().clearBookings();
         for (const Booking &b : newBookings){
             DatabaseManager::instance().saveBooking(b);
         }

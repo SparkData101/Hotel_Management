@@ -170,6 +170,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent){
         }
     });
 
+    connect(m_hotelClient, &HotelClient::serverResponse, this, [this](const QString &status){
+        if (status == "OK") {
+            qDebug() << "Сервер: данные успешно сохранены/синхронизированы";
+        } else if (status == "OFFLINE") {
+            qWarning() << "Сервер недоступен (работа в автономном режиме)";
+        }
+    });
+
     refreshRoomsTable();
     refreshBookingsTable();
     refreshGuestsTable();
@@ -331,6 +339,11 @@ void MainWindow::onBookClicked(){
     }
 
     int roomId = m_roomsTable->item(row, 0)->text().toInt();
+    int freeRooms = m_roomsTable->item(row, 4)->text().toInt();
+    if (freeRooms <= 0) {
+        QMessageBox::warning(this, "Ошибка", "Свободных номеров данной категории нет!");
+        return;
+    }
     QString guestName = m_nameEdit->text().trimmed();
     QString phone = m_phoneEdit->text().trimmed();
     QString series = m_passportSeriesEdit->text().trimmed();
@@ -348,7 +361,8 @@ void MainWindow::onBookClicked(){
     for (QChar ch : guestName){
         if (ch.isLetter()) {
             hasLetter = true;
-        } else if (ch != ' ' && ch != '-'){
+        }
+        else if (ch != ' ' && ch != '-'){
             QMessageBox::warning(this, "Ошибка", "ФИО должно содержать только буквы!");
             return;
         }
@@ -462,7 +476,7 @@ void MainWindow::onCancelClicked(){
     }
 
     if (!found) {
-        QMessageBox::warning(this, "Ошибка",QString("Бронь с id %1 не найдена в программе.").arg(bookingId));
+        QMessageBox::warning(this, "Ошибка", "Бронь с id " + QString::number(bookingId) + " не найдена в программе.");
         return;
     }
     if (status != "Активна") {
@@ -474,6 +488,8 @@ void MainWindow::onCancelClicked(){
         QMessageBox::warning(this, "Ошибка", "Не удалось отменить бронь.");
         return;
     }
+    DatabaseManager::instance().updateBookingStatus(bookingId, "Отменена");
+    m_hotelClient->sendAllBookings(m_bookingManager->getBookings());
 
     refreshRoomsTable();
     refreshBookingsTable();

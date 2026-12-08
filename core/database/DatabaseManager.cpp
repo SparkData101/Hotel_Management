@@ -17,7 +17,7 @@ bool DatabaseManager::open(const QString& path){
         qCritical() << "Ошибка БД:" << m_db.lastError().text();
         return false;
     }
-
+    // Создаёт «исполнителя» SQL-команд
     QSqlQuery query(m_db);
 
     query.exec("CREATE TABLE IF NOT EXISTS bookings ("
@@ -46,6 +46,7 @@ bool DatabaseManager::open(const QString& path){
 
 void DatabaseManager::close(){
     if (m_db.isOpen()) m_db.close();
+    // Удаляет зарегистрированное соединение из внутреннего списка библиотеки
     QSqlDatabase::removeDatabase(m_db.connectionName());
     qDebug() << "База данных закрыта";
 }
