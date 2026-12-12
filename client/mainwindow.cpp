@@ -63,7 +63,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent){
     grid->addLayout(passportLayout, 2, 1, 1, 3);
 
     m_inDateEdit = new QDateEdit(QDate::currentDate(), this);
+    m_inDateEdit->setMinimumDate(QDate::currentDate());
     m_outDateEdit = new QDateEdit(QDate::currentDate().addDays(2), this);
+    m_outDateEdit->setMinimumDate(QDate::currentDate().addDays(1));
 
     grid->addWidget(new QLabel("Даты:"), 3, 0);
     QHBoxLayout *dateLayout = new QHBoxLayout();
@@ -155,6 +157,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent){
     connect(m_btnCancel, &QPushButton::clicked, this, &MainWindow::onCancelClicked);
     connect(m_currencyService, &CurrencyService::ratesReceived, this, &MainWindow::onRatesReceived);
     connect(m_btnRefreshRates, &QPushButton::clicked, m_currencyService, &CurrencyService::fetchRates);
+    connect(m_inDateEdit, &QDateEdit::dateChanged, this, &MainWindow::refreshRoomsTable);
+    connect(m_outDateEdit, &QDateEdit::dateChanged, this, &MainWindow::refreshRoomsTable);
 
     initDefaultRooms();
     loadDataFromDatabase();
@@ -227,14 +231,19 @@ QVector<Service> MainWindow::collectSelectedServices() const{
 void MainWindow::refreshRoomsTable(){
     QVector<Room> rooms = m_bookingManager->getRooms();
     QVector<Booking> bookings = m_bookingManager->getBookings();
+    QDate from = m_inDateEdit->date();
+    QDate to = m_outDateEdit->date();
+
 
     m_roomsTable->setRowCount(rooms.size());
     for (int row = 0; row < rooms.size(); ++row){
         const Room &r = rooms[row];
         int activeCount = 0;
-        for (const Booking &b : bookings){
-            if (b.roomId == r.id && b.status == "Активна"){
-                ++activeCount;
+        if(from.isValid() && to.isValid() && from < to){
+            for (const Booking &b : bookings){
+                if (b.roomId == r.id && b.status == "Активна" && from < b.checkOut && b.checkIn < to){
+                    ++activeCount;
+                }
             }
         }
         int freeCount=std::max(0, r.totalRooms-activeCount);
@@ -339,11 +348,7 @@ void MainWindow::onBookClicked(){
     }
 
     int roomId = m_roomsTable->item(row, 0)->text().toInt();
-    int freeRooms = m_roomsTable->item(row, 4)->text().toInt();
-    if (freeRooms <= 0) {
-        QMessageBox::warning(this, "Ошибка", "Свободных номеров данной категории нет!");
-        return;
-    }
+
     QString guestName = m_nameEdit->text().trimmed();
     QString phone = m_phoneEdit->text().trimmed();
     QString series = m_passportSeriesEdit->text().trimmed();
