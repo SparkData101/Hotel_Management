@@ -30,6 +30,7 @@ bool DatabaseManager::open(const QString& path){
                "phone TEXT, "
                "checkIn TEXT, "
                "checkOut TEXT, "
+               "services TEXT, "
                "totalPrice REAL, "
                "status TEXT)");
 
@@ -69,8 +70,17 @@ bool DatabaseManager::updateBookingStatus(int bookingId, const QString& status){
 
 
 bool DatabaseManager::saveBooking(const Booking& booking){
+
+    QString services;
+    for (const Service& s : booking.services){
+        if (!services.isEmpty()) {
+            services += "; ";
+        }
+        services += s.name;
+    }
+
     QSqlQuery query(m_db);
-    query.prepare("INSERT OR REPLACE INTO bookings (id, roomId, roomNumber, guestName, passportSeries, passportNumber, phone, checkIn, checkOut, totalPrice, status) " "VALUES (:id, :roomId, :roomNumber, :guestName, :series, :number, :phone, :in, :out, :price, :status)");
+    query.prepare("INSERT OR REPLACE INTO bookings ""(id, roomId, roomNumber, guestName, passportSeries, passportNumber, phone, checkIn, checkOut, services, totalPrice, status) ""VALUES (:id, :roomId, :roomNumber, :guestName, :series, :number, :phone, :in, :out, :services, :price, :status)");
 
     query.bindValue(":id", booking.id);
     query.bindValue(":roomId", booking.roomId);
@@ -81,6 +91,7 @@ bool DatabaseManager::saveBooking(const Booking& booking){
     query.bindValue(":phone", booking.phone);
     query.bindValue(":in", booking.checkIn.toString(Qt::ISODate));
     query.bindValue(":out", booking.checkOut.toString(Qt::ISODate));
+    query.bindValue(":services", services);
     query.bindValue(":price", booking.totalPrice);
     query.bindValue(":status", booking.status);
 
@@ -92,7 +103,8 @@ bool DatabaseManager::saveBooking(const Booking& booking){
 }
 
 // Загрузка броней
-QVector<Booking> DatabaseManager::loadBookings() {
+QVector<Booking> DatabaseManager::loadBookings(){
+
     QVector<Booking> list;
     QSqlQuery query("SELECT * FROM bookings", m_db);
 
@@ -109,6 +121,13 @@ QVector<Booking> DatabaseManager::loadBookings() {
         b.checkOut = QDate::fromString(query.value("checkOut").toString(), Qt::ISODate);
         b.totalPrice = query.value("totalPrice").toDouble();
         b.status = query.value("status").toString();
+
+        QString srv = query.value("services").toString();
+        if (!srv.isEmpty()) {
+            Service s;
+            s.name = srv;
+            b.services.append(s);
+        }
         list.append(b);
     }
 
