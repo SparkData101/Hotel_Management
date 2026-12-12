@@ -163,6 +163,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent){
     initDefaultRooms();
     loadDataFromDatabase();
 
+    connect(m_inDateEdit, &QDateEdit::dateChanged, this, [this](const QDate &date) {
+        m_outDateEdit->setMinimumDate(date.addDays(1));
+        m_outDateEdit->setDate(date.addDays(1));
+    });
+
     connect(m_hotelClient, &HotelClient::offlineError, this, [this]() {
         m_sending = true;
     });
