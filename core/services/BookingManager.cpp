@@ -85,9 +85,6 @@ int BookingManager::createBooking(int roomId, const QString& name, const QString
     b.roomId = roomId;
     b.roomNumber = roomNumber;
 
-    int nights = from.daysTo(to);
-    bool isSummer = (from.month() >= 6 && from.month() <= 8);
-
     b.guestName = name;
     b.passportSeries = series;
     b.passportNumber = number;
@@ -98,7 +95,7 @@ int BookingManager::createBooking(int roomId, const QString& name, const QString
     b.status = "Активна";
 
     // Базовая цена
-    double roomPrice = Pricecalculator::calculate(nights, pricePerNight, isSummer);
+    double roomPrice = Pricecalculator::calculate(from, to, pricePerNight);
 
     // Стоимость услуг
     double servicesPrice = 0;

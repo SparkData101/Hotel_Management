@@ -1,10 +1,18 @@
 #include "Pricecalculator.h"
 
-double Pricecalculator::calculate(int nights, double pricePerNight, bool isHighSeason){
-    if (nights <= 0) return 0.0;
-    double base = nights * pricePerNight;
-    if (isHighSeason){
-        base *= 1.3; // Наценка 30%
+double Pricecalculator::calculate(const QDate& from, const QDate& to, double pricePerNight){
+    if (!from.isValid() || !to.isValid() || from >= to){
+        return 0.0;
     }
-    return base;
+    double total = 0.0;
+        for(QDate a = from; a < to; a = a.addDays(1)){
+            if(a.month() >= 6 && a.month() <= 8){
+                total += pricePerNight * 1.3;
+            }
+            else{
+                total += pricePerNight;
+            }
+        }
+    return total;
+
 }

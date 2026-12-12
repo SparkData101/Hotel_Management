@@ -12,10 +12,13 @@ void TestBooking::cleanupTestCase(){
 }
 
 void TestBooking::testPriceCalculator(){
-    QCOMPARE(Pricecalculator::calculate(0, 2000.0, false), 0.0);
-    QCOMPARE(Pricecalculator::calculate(-2, 2000.0, false), 0.0);
-    QCOMPARE(Pricecalculator::calculate(3, 2000.0, false), 6000.0);
-    QCOMPARE(Pricecalculator::calculate(2, 5000.0, true), 13000.0);
+
+    QCOMPARE(Pricecalculator::calculate(QDate(2026, 12, 10), QDate(2026, 12, 10), 2000.0), 0.0);
+    QCOMPARE(Pricecalculator::calculate(QDate(2026, 12, 12), QDate(2026, 12, 10), 2000.0), 0.0);
+    QCOMPARE(Pricecalculator::calculate(QDate(2026, 12, 10), QDate(2026, 12, 13), 2000.0), 6000.0);
+    QCOMPARE(Pricecalculator::calculate(QDate(2026, 7, 10), QDate(2026, 7, 12), 5000.0), 13000.0);
+    QCOMPARE(Pricecalculator::calculate(QDate(2026, 8, 29), QDate(2026, 9, 4), 1000.0), 6900.0);
+    QCOMPARE(Pricecalculator::calculate(QDate(2026, 5, 28), QDate(2026, 6, 4), 1000.0), 7900.0);
 }
 
 void TestBooking::testCreateBookingAndRoomNumbering(){
