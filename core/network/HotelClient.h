@@ -10,7 +10,7 @@ class HotelClient : public QObject {
     Q_OBJECT
 public:
     explicit HotelClient(QObject *parent = nullptr);
-    void sendBookingCreated(int roomId, const QString& guestName, double totalPrice, const QString& passportSeries, const QString& passportNumber, const QString& phone, const QDate& checkIn, const QDate& checkOut);
+    void sendBookingCreated(int roomId, const QString& guestName, double totalPrice, const QString& passportSeries, const QString& passportNumber, const QString& phone, const QDate& checkIn, const QDate& checkOut, const QVector<Service> &services = {});
     void sendAllBookings(const QVector<Booking> &bookings);
 signals:
     void serverResponse(const QString &reply);

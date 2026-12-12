@@ -434,7 +434,7 @@ void MainWindow::onBookClicked(){
 
     DatabaseManager::instance().saveBooking(createdBooking);
     DatabaseManager::instance().saveGuest({0, guestName, series, number, phone, {}, 1});
-    m_hotelClient->sendBookingCreated(roomId, guestName, createdBooking.totalPrice, series, number, phone, checkIn, checkOut);
+    m_hotelClient->sendBookingCreated(roomId, guestName, createdBooking.totalPrice, series, number, phone, checkIn, checkOut, services);
 
     refreshRoomsTable();
     refreshBookingsTable();

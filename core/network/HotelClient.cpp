@@ -36,7 +36,7 @@ HotelClient::HotelClient(QObject *parent) : QObject(parent){
 
 }
 
-void HotelClient::sendBookingCreated(int roomId, const QString& guestName, double totalPrice, const QString& passportSeries, const QString& passportNumber, const QString& phone, const QDate& checkIn, const QDate& checkOut) {
+void HotelClient::sendBookingCreated(int roomId, const QString& guestName, double totalPrice, const QString& passportSeries, const QString& passportNumber, const QString& phone, const QDate& checkIn, const QDate& checkOut, const QVector<Service> &services) {
     QJsonObject req;
     req["action"] = "createBooking";
     req["roomId"] = roomId;
@@ -47,6 +47,16 @@ void HotelClient::sendBookingCreated(int roomId, const QString& guestName, doubl
     req["checkIn"] = checkIn.toString(Qt::ISODate);
     req["checkOut"] = checkOut.toString(Qt::ISODate);
     req["totalPrice"] = totalPrice;
+
+    QString srv;
+
+    for (const Service &s : services) {
+        if (!srv.isEmpty()){
+            srv += "; ";
+        }
+        srv += s.name;
+    }
+    req["services"] = srv;
 
     QByteArray json = QJsonDocument(req).toJson();
 
@@ -75,6 +85,16 @@ void HotelClient::sendAllBookings(const QVector<Booking> &bookings){
         obj["checkOut"] = b.checkOut.toString(Qt::ISODate);
         obj["totalPrice"] = b.totalPrice;
         obj["status"] = b.status;
+
+        QString srv;
+        for (const Service &s : b.services) {
+            if (!srv.isEmpty()){
+                srv += "; ";
+            }
+            srv += s.name;
+        }
+        obj["services"] = srv;
+
         arr.append(obj);
     }
 

@@ -50,7 +50,15 @@ void HotelServer::onReadyRead(){
         QDate in = QDate::fromString(req["checkIn"].toString(), Qt::ISODate);
         QDate out = QDate::fromString(req["checkOut"].toString(), Qt::ISODate);
 
-        int id = m_manager->createBooking(roomId, guest, series, number, phone, in, out);
+        QVector<Service> services;
+        QString srv = req["services"].toString();
+        if (!srv.isEmpty()) {
+            Service s;
+            s.name = srv;
+            services.append(s);
+        }
+
+        int id = m_manager->createBooking(roomId, guest, series, number, phone, in, out, services);
 
         QJsonObject resp;
         if (id != -1){
@@ -94,6 +102,13 @@ void HotelServer::onReadyRead(){
             b.checkOut = QDate::fromString(obj["checkOut"].toString(), Qt::ISODate);
             b.totalPrice = obj["totalPrice"].toDouble();
             b.status = obj["status"].toString();
+
+            QString srv = obj["services"].toString();
+            if (!srv.isEmpty()) {
+                Service s;
+                s.name = srv;
+                b.services.append(s);
+            }
             newBookings.append(b);
         }
 
