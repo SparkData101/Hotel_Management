@@ -87,6 +87,7 @@ void TestBooking::testDatabaseSaveLoadAndStatus(){
     b.phone = "+79990001122";
     b.checkIn = QDate(2026, 11, 25);
     b.checkOut = QDate(2026, 11, 27);
+    b.services = {{1, "Завтрак", 500.0}, {2, "Трансфер", 1500.0}};
     b.totalPrice = 4000.0;
     b.status = "Активна";
 
@@ -99,6 +100,7 @@ void TestBooking::testDatabaseSaveLoadAndStatus(){
     QCOMPARE(saved.guestName, QString("Тестовый Гость"));
     QCOMPARE(saved.roomNumber, 101);
     QCOMPARE(saved.status, QString("Активна"));
+    QCOMPARE(saved.services[0].name, QString("Завтрак; Трансфер"));
 
     QVERIFY(DatabaseManager::instance().updateBookingStatus(saved.id, "Отменена"));
     QVector<Booking> reloaded = DatabaseManager::instance().loadBookings();
